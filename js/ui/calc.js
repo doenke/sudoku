@@ -34,13 +34,22 @@ export function createCalc() {
     state.cells = Math.min(9, Math.max(1, state.cells));
     state.sum = Math.min(45, Math.max(1, state.sum || 0));
   };
-  $('calc-cells-minus').addEventListener('click', () => { state.cells--; update(); });
-  $('calc-cells-plus').addEventListener('click', () => { state.cells++; update(); });
-  $('calc-sum-minus').addEventListener('click', () => { state.sum--; update(); });
-  $('calc-sum-plus').addEventListener('click', () => { state.sum++; update(); });
+  /** A new cell count or sum is a new question: the digit marks start over. */
+  const setTarget = (cells, sum, writeSum = true) => {
+    const before = [state.cells, state.sum];
+    state.cells = cells;
+    state.sum = sum;
+    clamp();
+    if (state.cells !== before[0] || state.sum !== before[1]) { state.required = 0; state.excluded = 0; }
+    update(writeSum);
+  };
+  $('calc-cells-minus').addEventListener('click', () => setTarget(state.cells - 1, state.sum));
+  $('calc-cells-plus').addEventListener('click', () => setTarget(state.cells + 1, state.sum));
+  $('calc-sum-minus').addEventListener('click', () => setTarget(state.cells, state.sum - 1));
+  $('calc-sum-plus').addEventListener('click', () => setTarget(state.cells, state.sum + 1));
   sumIn.addEventListener('input', () => {
     const v = parseInt(sumIn.value, 10);
-    if (!Number.isNaN(v)) { state.sum = v; update(false); }
+    if (!Number.isNaN(v)) setTarget(state.cells, v, false);
   });
   sumIn.addEventListener('change', () => update());
   $('calc-reset').addEventListener('click', () => { state.required = 0; state.excluded = 0; update(); });
@@ -130,9 +139,7 @@ export function createCalc() {
 
   /** preset: { cells, sum? } from the current selection. */
   function apply(preset) {
-    state.cells = preset.cells;
-    if (preset.sum) state.sum = preset.sum;
-    if (!panel.hidden) update();
+    setTarget(preset.cells, preset.sum || state.sum, true);
   }
 
   return {

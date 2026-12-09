@@ -178,7 +178,8 @@ Du stellst die Anzahl der Zellen und die Summe ein und siehst sofort alle
 Kombinationen aus verschiedenen Ziffern, die passen. Hast du vorher mehrere
 Zellen markiert, steht ihre Anzahl schon drin – und sind es ganze Käfige,
 auch deren Summe. Die Ziffern 1–9 darunter tippst du an: einmal heißt „muss
-vorkommen“, zweimal „ausgestrichen“, dreimal „egal“. Unter dem Ergebnis steht,
+vorkommen“, zweimal „ausgestrichen“, dreimal „egal“. Änderst du Zellenzahl oder Summe, fangen
+die Ziffern wieder bei „egal“ an. Unter dem Ergebnis steht,
 welche Ziffern in allen Kombinationen vorkommen und welche in keiner.
 
 Der Rechner kennt nur Summe und Anzahl, nicht das Gitter: Er nimmt an, dass
