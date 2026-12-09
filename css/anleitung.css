@@ -1,0 +1,63 @@
+/* Tutorial page (anleitung.html), on top of app.css. */
+
+.guide { max-width: 720px; margin: 0 auto; padding: 12px 16px 56px; }
+.guide .back { display: inline-block; margin-top: 8px; color: var(--ink-soft); text-decoration: none; }
+.guide h1 { font: 650 2rem/1.15 var(--serif); margin: 18px 0 8px; }
+.guide .lead { font-size: 1.05rem; color: var(--ink-soft); }
+.guide h2 { font: 650 1.4rem/1.25 var(--serif); margin: 36px 0 8px; padding-top: 14px; border-top: 2px solid var(--rule); }
+.guide h2.level { text-transform: uppercase; letter-spacing: 0.1em; font: 650 1rem var(--sans); color: var(--ink-soft); }
+.guide .level-note { color: var(--ink-soft); margin-top: -2px; }
+.guide h3 { font: 650 1.25rem/1.3 var(--serif); margin: 0 0 6px; }
+.guide article { padding: 18px 0; border-bottom: 1px solid var(--rule-thin); scroll-margin-top: 12px; }
+.guide section { scroll-margin-top: 12px; }
+.guide p { margin: 0 0 10px; }
+.guide a { color: var(--accent); }
+.guide .tip { font-size: 0.92rem; color: var(--ink-soft); border-left: 3px solid var(--rule-thin); padding-left: 10px; }
+.guide .foot { margin-top: 28px; color: var(--ink-soft); }
+.toc { background: var(--surface); border: 1px solid var(--rule-thin); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
+.toc p { margin: 0 0 6px; }
+.toc p:last-child { margin: 0; }
+.guide dl { margin: 0; }
+.guide dt { font-weight: 650; margin-top: 10px; }
+.guide dd { margin: 2px 0 0; }
+
+.guide figure { margin: 12px 0; }
+.guide figure svg { width: 100%; height: auto; display: block; max-width: 560px; }
+.guide figcaption { font-size: 0.9rem; color: var(--ink-soft); margin-top: 6px; max-width: 560px; }
+
+/* diagram */
+.guide svg .bg { fill: var(--surface); }
+.guide svg .f-hi { fill: var(--select); }
+.guide svg .f-sec { fill: var(--house); }
+.guide svg .f-place { fill: #cfe8cf; }
+.guide svg line.thin { stroke: var(--rule-thin); stroke-width: 2; }
+.guide svg line.thick { stroke: var(--rule-box, var(--rule)); stroke-width: 4; }
+.guide svg .border { fill: none; stroke: var(--rule); stroke-width: 6; }
+.guide svg .cage { fill: none; stroke: var(--cage); stroke-width: 2.5; stroke-dasharray: 9 7; }
+.guide svg .sum { font: 700 22px var(--sans); fill: var(--ink); }
+.guide svg .given { font: 600 58px var(--serif); fill: var(--ink); text-anchor: middle; }
+.guide svg .placed { font: 700 58px var(--sans); fill: #2e7d32; text-anchor: middle; }
+.guide svg .cand { font: 600 26px var(--sans); fill: var(--note); text-anchor: middle; }
+.guide svg .cand.small { font-size: 21px; }
+.guide svg .cand.struck { fill: var(--error); font-weight: 700; }
+.guide svg .strike { stroke: var(--error); stroke-width: 2.5; }
+.guide svg .link { stroke: var(--accent); stroke-width: 3; }
+.guide svg .link.weak { stroke-dasharray: 8 7; }
+.guide svg .node { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .guide svg .f-place { fill: #24452a; }
+  :root:not([data-theme='light']) .guide svg .placed { fill: #8fd694; }
+}
+:root[data-theme='dark'] .guide svg .f-place { fill: #24452a; }
+:root[data-theme='dark'] .guide svg .placed { fill: #8fd694; }
+
+/* legend */
+.legend { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 6px; font-size: 0.92rem; }
+.legend .sw { display: inline-grid; place-items: center; width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; border: 1px solid var(--rule-thin); font-size: 0.85rem; }
+.legend .sw.hi { background: var(--select); }
+.legend .sw.sec { background: var(--house); }
+.legend .sw.struck { color: var(--error); font-weight: 700; text-decoration: line-through; border: 0; }
+.legend .sw.place { color: #2e7d32; font-weight: 700; background: #cfe8cf; }
+.legend .sw.line { border: 0; height: 0; width: 26px; border-top: 3px solid var(--accent); margin: 0 6px; }
+.legend .sw.line.weak { border-top-style: dashed; }

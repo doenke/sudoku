@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Lösungstechniken – Sudoku</title>
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18191b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/anleitung.css">
+<script>
+  try { const s = JSON.parse(localStorage.getItem('sudoku:settings') || '{}'); if (s.theme && s.theme !== 'system') document.documentElement.dataset.theme = s.theme; } catch {}
+</script>
+</head>
+<body>
+<main class="guide">
+  <a href="./" class="back" id="back">← Zurück zum Rätsel</a>
+
+  <h1>Lösungstechniken</h1>
+  <p class="lead">Jedes Rätsel dieser App lässt sich ohne Raten lösen – mit den
+    Techniken auf dieser Seite. Sie stehen in der Reihenfolge, in der auch der
+    Löser der App sie probiert: erst die leichten, dann die schweren. Die
+    schwerste Technik, die ein Rätsel braucht, bestimmt seine Stufe.</p>
+
+  <nav class="toc" aria-label="Inhalt">
+    <p><a href="#begriffe">Begriffe</a> · <a href="#bilder">So liest du die Bilder</a></p>
+    <p><b>Basis</b> (reicht nie für ein Rätsel dieser App):
+      <a href="#naked-single">Naked Single</a> · <a href="#hidden-single">Hidden Single</a> · <a href="#kaefig-kombinationen">Käfig-Kombinationen</a></p>
+    <p><b>schwer:</b>
+      <a href="#pointing">Pointing</a> · <a href="#box-line">Box-Line</a> · <a href="#naked-subsets">Naked Pair, Triple, Quad</a> ·
+      <a href="#hidden-subsets">Hidden Pair, Triple, Quad</a> · <a href="#summen-eliminierung">Summen-Eliminierung</a> ·
+      <a href="#kaefig-im-haus">Käfig im Haus</a> · <a href="#regel-45">45er-Regel</a></p>
+    <p><b>extrem:</b>
+      <a href="#x-wing">X-Wing</a> · <a href="#swordfish">Swordfish</a> · <a href="#jellyfish">Jellyfish</a> ·
+      <a href="#xy-wing">XY-Wing</a> · <a href="#xyz-wing">XYZ-Wing</a> · <a href="#unique-rectangle">Unique Rectangle</a> ·
+      <a href="#kombi-konflikt">Kombi-Konflikt</a> · <a href="#kaefig-teilung">Käfig-Teilung</a> · <a href="#regel-45-mehrere">45er-Regel über mehrere Häuser</a></p>
+    <p><b>teuflisch:</b>
+      <a href="#x-chain">X-Chain</a> · <a href="#xy-chain">XY-Chain</a> · <a href="#aic">AIC</a> · <a href="#forcing-chain">Forcing Chain</a></p>
+  </nav>
+
+  <section id="begriffe">
+    <h2>Begriffe</h2>
+    <dl>
+      <dt>Haus</dt>
+      <dd>Eine Zeile, eine Spalte oder ein 3×3-Block. In jedem Haus steht jede Ziffer von 1 bis 9 genau einmal.</dd>
+      <dt>Kandidat</dt>
+      <dd>Eine Ziffer, die in einer leeren Zelle noch stehen kann. Kandidaten trägst du als Notizen ein. Fast alle Techniken streichen Kandidaten – erst wenn einer übrig bleibt, steht die Ziffer fest.</dd>
+      <dt>Käfig</dt>
+      <dd>Beim Killer-Sudoku eine gestrichelt umrandete Gruppe von Zellen mit Summe. Keine Ziffer darf im Käfig doppelt vorkommen.</dd>
+      <dt>Kombination</dt>
+      <dd>Eine Menge verschiedener Ziffern, die die Summe eines Käfigs ergibt: Ein Zweierkäfig mit 10 hat die Kombinationen 19, 28, 37 und 46. Welche es gibt, zeigen dir die Kombinationen-Anzeige und der Rechner in der App.</dd>
+      <dt>Sehen</dt>
+      <dd>Zwei Zellen „sehen sich“, wenn sie im selben Haus oder im selben Käfig liegen – dann dürfen sie nicht dieselbe Ziffer haben.</dd>
+      <dt>Innies und Outies</dt>
+      <dd>Liegt ein Käfig teilweise in einem Haus, heißen seine Zellen im Haus <i>Innies</i>, die draußen <i>Outies</i>. Sie sind der Schlüssel zur 45er-Regel.</dd>
+      <dt>Starke und schwache Verbindung</dt>
+      <dd>Zwei Kandidaten sind <i>stark</i> verbunden, wenn mindestens einer von beiden stimmen muss (eine Ziffer hat in einem Haus nur noch zwei Plätze, oder eine Zelle hat nur noch zwei Kandidaten). <i>Schwach</i> verbunden sind sie, wenn höchstens einer stimmen kann (zwei Kandidaten in derselben Zelle, oder dieselbe Ziffer in zwei Zellen, die sich sehen). Aus diesen Verbindungen bestehen alle Ketten.</dd>
+    </dl>
+  </section>
+
+  <section id="bilder">
+    <h2>So liest du die Bilder</h2>
+    <p>Die Beispiele zeigen nur, worauf es ankommt; leere Zellen ohne Ziffern
+      können alles Mögliche enthalten. Die Bilder rechnet die App selbst: Sie
+      lässt dieselbe Technik, mit der sie die Rätsel bewertet, auf das Beispiel
+      los und zeichnet, was dabei herauskommt.</p>
+    <ul class="legend">
+      <li><span class="sw hi"></span> das Muster, um das es geht</li>
+      <li><span class="sw sec"></span> das Haus oder die Zellen, die mitspielen</li>
+      <li><span class="sw struck">7</span> Kandidat fällt weg</li>
+      <li><span class="sw place">9</span> Ziffer steht fest</li>
+      <li><span class="sw line strong"></span> starke Verbindung, <span class="sw line weak"></span> schwache Verbindung</li>
+    </ul>
+    <p>Zellen werden als Z(eile) und S(palte) angegeben: Z1S9 ist oben rechts.</p>
+  </section>
+
+  <!-- ===================================================== Basis -->
+  <h2 class="level">Basis</h2>
+  <p class="level-note">Diese Techniken brauchst du ständig, aber ein Rätsel, das
+    sich nur damit lösen lässt, kommt in dieser App nicht vor.</p>
+
+  <article id="naked-single">
+    <h3>Naked Single</h3>
+    <p>Eine Zelle hat nur noch einen einzigen Kandidaten – dann steht die Ziffer
+      fest. Du findest ihn, indem du für eine Zelle alle Ziffern abziehst, die
+      ihre Zeile, ihre Spalte und ihr Block schon enthalten.</p>
+    <figure data-example="nakedSingle">
+      <figcaption>Zeile 5 enthält 1, 2, 3, Spalte 5 enthält 4, 5, 6, der mittlere
+        Block 7 und 8. Für Z5S5 bleibt nur die 9.</figcaption>
+    </figure>
+  </article>
+
+  <article id="hidden-single">
+    <h3>Hidden Single</h3>
+    <p>Andersherum gedacht: Eine Ziffer hat in einem Haus nur noch einen Platz.
+      Die Zelle mag noch andere Kandidaten haben – die Ziffer muss trotzdem
+      dorthin, weil sie im Haus sonst fehlen würde.</p>
+    <figure data-example="hiddenSingle">
+      <figcaption>Wo kann in Zeile 1 die 7 stehen? Die 7en in Z3S2 und Z2S6
+        sperren die ersten beiden Blöcke, die in S7 und S8 die Spalten 7 und 8.
+        Es bleibt nur Z1S9.</figcaption>
+    </figure>
+    <p class="tip">Tipp: Geh Haus für Haus und Ziffer für Ziffer durch. Die
+      Hervorhebung gleicher Ziffern in den Einstellungen hilft dabei.</p>
+  </article>
+
+  <article id="kaefig-kombinationen">
+    <h3>Käfig-Kombinationen</h3>
+    <p>Ein Käfig kann nur Ziffern enthalten, die in einer seiner Kombinationen
+      vorkommen. Manche Summen haben nur eine einzige Kombination – die musst du
+      kennen: zwei Zellen mit 3 (12) oder 17 (89), drei Zellen mit 6 (123) oder
+      24 (789), vier Zellen mit 10 (1234) oder 30 (6789). Ist nur noch eine Zelle
+      eines Käfigs frei, ergibt sie sich aus der Summe.</p>
+    <figure data-example="cageCombo">
+      <figcaption>3 in zwei Zellen geht nur als 1+2, 23 in drei Zellen nur als
+        6+8+9. Alle anderen Kandidaten fallen weg.</figcaption>
+    </figure>
+    <p class="tip">Tipp: Der Knopf „Kombis“ zeigt die Kombinationen des
+      gewählten Käfigs; durch gesetzte Ziffern unmögliche sind durchgestrichen.</p>
+  </article>
+
+  <!-- ===================================================== schwer -->
+  <h2 class="level">schwer</h2>
+
+  <article id="pointing">
+    <h3>Pointing</h3>
+    <p>Liegen alle Kandidaten einer Ziffer innerhalb eines Blocks in derselben
+      Zeile (oder Spalte), dann steht die Ziffer des Blocks in dieser Zeile. Damit
+      kann sie im Rest der Zeile, außerhalb des Blocks, nicht mehr stehen.</p>
+    <figure data-example="pointing">
+      <figcaption>Im ersten Block kann die 4 nur in Zeile 1 stehen. Also ist die
+        4 von Zeile 1 in diesem Block – der Rest der Zeile verliert sie.</figcaption>
+    </figure>
+  </article>
+
+  <article id="box-line">
+    <h3>Box-Line</h3>
+    <p>Die Umkehrung: Liegen alle Kandidaten einer Ziffer innerhalb einer Zeile
+      (oder Spalte) im selben Block, dann steht die Ziffer der Zeile in diesem
+      Block – und die übrigen Zellen des Blocks verlieren sie. Bei Killer gilt
+      dasselbe für Käfige: Kann eine Ziffer in einem Haus nur in Zellen eines
+      Käfigs stehen, gehört sie in diesen Käfig, und seine übrigen Zellen
+      verlieren sie.</p>
+    <figure data-example="boxLine">
+      <figcaption>In Zeile 5 kann die 2 nur in den ersten beiden Zellen stehen,
+        beide im Block links. Die anderen Zellen dieses Blocks verlieren die 2.</figcaption>
+    </figure>
+  </article>
+
+  <article id="naked-subsets">
+    <h3>Naked Pair, Triple, Quad</h3>
+    <p>Haben zwei Zellen eines Hauses zusammen nur zwei Kandidaten, dann teilen
+      sie sich genau diese beiden Ziffern – welche wohin kommt, ist noch offen,
+      aber im Rest des Hauses stehen sie nicht mehr. Dasselbe gilt für drei
+      Zellen mit zusammen drei Kandidaten (Triple) und vier mit vier (Quad). Die
+      einzelnen Zellen müssen dabei nicht alle Ziffern haben: 12, 23, 13 ist ein
+      Triple. Bei Killer funktioniert das auch innerhalb eines Käfigs.</p>
+    <figure data-example="nakedPair">
+      <figcaption>Naked Pair: Z1S1 und Z1S5 haben nur 1 und 2. Die anderen
+        Zellen der Zeile verlieren 1 und 2.</figcaption>
+    </figure>
+    <figure data-example="nakedTriple">
+      <figcaption>Naked Triple: 12, 23 und 13 – drei Zellen, drei Ziffern.</figcaption>
+    </figure>
+  </article>
+
+  <article id="hidden-subsets">
+    <h3>Hidden Pair, Triple, Quad</h3>
+    <p>Das Gegenstück: Zwei Ziffern haben in einem Haus nur dieselben zwei
+      Plätze. Dann gehören diese beiden Zellen den beiden Ziffern, und alle
+      anderen Kandidaten in ihnen fallen weg. Versteckt heißt es, weil die
+      Zellen vorher noch voller anderer Kandidaten stecken.</p>
+    <figure data-example="hiddenPair">
+      <figcaption>6 und 7 kommen in Zeile 1 nur in Z1S1 und Z1S6 vor. Dort
+        fallen 2, 4 bzw. 3, 9 weg.</figcaption>
+    </figure>
+  </article>
+
+  <article id="summen-eliminierung">
+    <h3>Summen-Eliminierung</h3>
+    <p>Ein Kandidat bleibt nur, wenn die übrigen Zellen des Käfigs mit ihren
+      Kandidaten die Summe noch erreichen können – mit lauter verschiedenen
+      Ziffern. Oft genügt ein Blick auf das Kleinste und Größte, was die anderen
+      Zellen noch beitragen können.</p>
+    <figure data-example="sumElimination">
+      <figcaption>Käfig 10 aus zwei Zellen, die linke kann nur noch 1, 2 oder 3
+        sein. Die rechte muss dann 9, 8 oder 7 sein – alles andere fällt weg.</figcaption>
+    </figure>
+  </article>
+
+  <article id="kaefig-im-haus">
+    <h3>Käfig im Haus</h3>
+    <p>Kommt eine Ziffer in jeder möglichen Kombination eines Käfigs vor, dann
+      steht sie im Käfig. Alle Zellen außerhalb, die jeden ihrer möglichen
+      Plätze im Käfig sehen, verlieren sie – das ist Pointing mit Käfigen.</p>
+    <figure data-example="cagePointing">
+      <figcaption>Käfig 3 ist 1+2. Beide Ziffern stehen also in Zeile 1 und im
+        mittleren Block – dort verlieren alle anderen Zellen die 1 (und im
+        nächsten Schritt die 2).</figcaption>
+    </figure>
+  </article>
+
+  <article id="regel-45">
+    <h3>45er-Regel (ein Haus)</h3>
+    <p>Jedes Haus ergibt zusammen 45 (1+2+…+9). Ziehst du davon die Käfige ab,
+      die ganz im Haus liegen, bleibt die Summe der übrigen Zellen – der Innies.
+      Genauso kannst du alle Käfige addieren, die das Haus berühren, und 45
+      abziehen: Das ergibt die Summe der Outies. Ist das nur eine Zelle, steht
+      ihre Ziffer fest; sind es mehrere, verhalten sie sich wie ein neuer Käfig.</p>
+    <figure data-example="innies45">
+      <figcaption>In Zeile 1 liegen die Käfige 15 und 24 ganz drin. 45 − 15 − 24
+        = 6: Z1S9 ist eine 6.</figcaption>
+    </figure>
+    <p class="tip">Tipp: Markiere die Käfige, die ganz im Haus liegen – die App
+      zeigt oben ihre Summe. Für die übrigen Zellen hilft der Rechner.</p>
+  </article>
+
+  <!-- ===================================================== extrem -->
+  <h2 class="level">extrem</h2>
+
+  <article id="x-wing">
+    <h3>X-Wing</h3>
+    <p>Hat eine Ziffer in zwei Zeilen jeweils nur zwei Plätze, und zwar in
+      denselben beiden Spalten, dann bilden die vier Zellen ein Rechteck. Die
+      Ziffer steht entweder oben links und unten rechts oder oben rechts und unten
+      links – in beiden Fällen sind beide Spalten belegt. Also fällt sie im Rest
+      dieser beiden Spalten weg. Mit Spalten und Zeilen vertauscht geht es genauso.</p>
+    <figure data-example="xWing">
+      <figcaption>Die 5 hat in Zeile 2 und Zeile 7 nur Plätze in Spalte 2 und 6.
+        Die übrigen 5en in diesen Spalten fallen weg.</figcaption>
+    </figure>
+  </article>
+
+  <article id="swordfish">
+    <h3>Swordfish</h3>
+    <p>Der X-Wing mit drei Zeilen: Liegen die Plätze einer Ziffer in drei Zeilen
+      zusammen in nur drei Spalten (nicht jede Zeile braucht alle drei), dann
+      belegen die drei Zeilen diese drei Spalten, und die Ziffer fällt im Rest
+      der Spalten weg.</p>
+    <figure data-example="swordfish">
+      <figcaption>Die 3 in den Zeilen 1, 4 und 8 liegt nur in den Spalten 1, 5
+        und 9.</figcaption>
+    </figure>
+  </article>
+
+  <article id="jellyfish">
+    <h3>Jellyfish</h3>
+    <p>Dasselbe mit vier Zeilen und vier Spalten. Selten, aber manchmal der
+      einzige Weg.</p>
+    <figure data-example="jellyfish">
+      <figcaption>Die 9 in den Zeilen 1, 3, 5 und 8 liegt nur in den Spalten 1,
+        4, 7 und 9.</figcaption>
+    </figure>
+  </article>
+
+  <article id="xy-wing">
+    <h3>XY-Wing</h3>
+    <p>Drei Zellen mit je zwei Kandidaten: der Angelpunkt mit XY, zwei Flügel
+      mit XZ und YZ, die beide den Angelpunkt sehen. Ist der Angelpunkt X, wird
+      der eine Flügel Z; ist er Y, wird der andere Flügel Z. Einer der Flügel ist
+      also sicher Z – jede Zelle, die beide Flügel sieht, kann kein Z sein.</p>
+    <figure data-example="xyWing">
+      <figcaption>Angelpunkt Z1S1 mit 1 und 2, Flügel Z1S5 mit 1 und 3 und Z5S1
+        mit 2 und 3. Z5S5 sieht beide Flügel und verliert die 3.</figcaption>
+    </figure>
+  </article>
+
+  <article id="xyz-wing">
+    <h3>XYZ-Wing</h3>
+    <p>Wie der XY-Wing, nur hat der Angelpunkt drei Kandidaten XYZ. Dann kann
+      auch der Angelpunkt selbst Z sein – darum fällt Z nur in Zellen weg, die
+      alle drei Zellen sehen.</p>
+    <figure data-example="xyzWing">
+      <figcaption>Angelpunkt 123, Flügel 13 und 23. Die 3 fällt in den Zellen
+        weg, die alle drei sehen – hier im Rest der Zeile.</figcaption>
+    </figure>
+  </article>
+
+  <article id="unique-rectangle">
+    <h3>Unique Rectangle</h3>
+    <p>Jedes Rätsel hat genau eine Lösung. Vier Zellen in zwei Zeilen, zwei
+      Spalten und genau zwei Blöcken, die alle nur dieselben zwei Kandidaten
+      hätten, wären tödlich: Man könnte die beiden Ziffern tauschen und bekäme
+      eine zweite Lösung. Hat nur eine der vier Zellen weitere Kandidaten, muss
+      einer davon stimmen – die beiden Rechteck-Ziffern fallen dort weg (Typ 1).
+      Die Typen 2 bis 4 nutzen dieselbe Idee, wenn zwei Zellen Zusatzkandidaten
+      haben.</p>
+    <figure data-example="uniqueRectangle">
+      <figcaption>Drei Ecken haben nur 1 und 2. Damit es keine zweite Lösung
+        gibt, darf Z2S4 weder 1 noch 2 sein.</figcaption>
+    </figure>
+    <p class="tip">Bei Killer gilt das nicht: Tauschen ändert dort meist eine
+      Käfigsumme, das Rechteck ist also gar nicht tödlich. Der Löser der App
+      benutzt Unique Rectangles darum nur beim klassischen Sudoku.</p>
+  </article>
+
+  <article id="kombi-konflikt">
+    <h3>Kombi-Konflikt mit Zeile, Spalte oder Block</h3>
+    <p>Eine Kombination eines Käfigs fällt weg, wenn sie mit seiner Umgebung
+      nicht zusammenpasst: Ein Haus zwingt eine Ziffer in den Käfig, die ihr
+      fehlt – oder sie überschneidet sich mit jeder Kombination eines anderen
+      Käfigs, dessen Zellen dieselben Häuser teilen.</p>
+    <figure data-example="comboConflict">
+      <figcaption>Käfig 10 hat 19, 28, 37 und 46. Aber die 9 kann in Zeile 1
+        nur noch im Käfig stehen – also ist er 1+9.</figcaption>
+    </figure>
+    <p class="tip">Tipp: Im Kombinationen-Panel tippst du ausgeschlossene
+      Kombinationen an, dann siehst du, was übrig bleibt.</p>
+  </article>
+
+  <article id="kaefig-teilung">
+    <h3>Käfig-Teilung und Innie-Outie-Differenz</h3>
+    <p>Die 45er-Regel, wenn mehrere Käfige über den Rand eines Hauses ragen.
+      Statt alle Innies zu addieren, ersetzt du den inneren Teil eines Käfigs
+      durch „Käfigsumme minus äußerer Teil“. Heraus kommt eine Gleichung wie
+      Innie − Outie = 3, und schon zwei Kandidaten schränken einander ein.</p>
+    <figure data-example="cageSplit">
+      <figcaption>Zeile 1: Käfig 3 liegt ganz drin, Käfig 42 ragt mit Z2S3
+        heraus, Käfig 10 mit Z2S9. Rechne Käfig 42 nach innen: 45 − 3 − (42 −
+        Z2S3) = Z1S9, also Z1S9 = Z2S3. Z2S3 ist 8 oder 9 – Z1S9 auch.</figcaption>
+    </figure>
+  </article>
+
+  <article id="regel-45-mehrere">
+    <h3>45er-Regel über mehrere Häuser</h3>
+    <p>Zwei Zeilen ergeben 90, drei 135, zwei Blöcke nebeneinander ebenfalls 90.
+      Manchmal gehen die Käfige über mehrere Häuser genau auf, wo es bei einem
+      einzelnen Haus nicht reicht.</p>
+    <figure data-example="multi45">
+      <figcaption>In den Zeilen 1 und 2 liegen acht Zweierkäfige mit zusammen
+        78. Die beiden Zellen in Spalte 9 ergeben also 90 − 78 = 12 – 1, 2 und 6
+        passen nicht dazu. Und weil ihr Käfig 16 ist, steht in Z3S9 die 4.</figcaption>
+    </figure>
+  </article>
+
+  <!-- ===================================================== teuflisch -->
+  <h2 class="level">teuflisch</h2>
+  <p class="level-note">Ab hier arbeitest du mit Ketten: Wenn A falsch ist, muss
+    B stimmen, dann ist C falsch, dann muss D stimmen … Was am Ende sicher ist,
+    egal wie es am Anfang war, darfst du eintragen.</p>
+
+  <article id="x-chain">
+    <h3>X-Chain</h3>
+    <p>Eine Kette mit nur einer Ziffer, abwechselnd starke und schwache
+      Verbindungen, die mit einer starken beginnt und endet. Dann ist einer der
+      beiden Enden sicher die Ziffer: Ist das erste Ende falsch, zwingt die Kette
+      das letzte. Jede Zelle, die beide Enden sieht, verliert die Ziffer. Die
+      kürzeste X-Chain heißt auch Skyscraper.</p>
+    <figure data-example="xChain">
+      <figcaption>Die 1 hat in Spalte 1 nur zwei Plätze, in Spalte 5 ebenfalls.
+        Ihre unteren Enden liegen in derselben Zeile – höchstens eins davon ist
+        die 1. Also stimmt Z1S1 oder Z2S5, und Zellen, die beide sehen, verlieren
+        die 1.</figcaption>
+    </figure>
+  </article>
+
+  <article id="xy-chain">
+    <h3>XY-Chain</h3>
+    <p>Eine Kette aus Zellen mit genau zwei Kandidaten, in der jede Zelle die
+      nächste sieht und mit ihr eine Ziffer teilt. Haben Anfang und Ende eine
+      gemeinsame Ziffer Z, die nicht zur Verkettung benutzt wird, dann ist eines
+      der Enden Z. Der XY-Wing ist die kürzeste XY-Chain.</p>
+    <figure data-example="xyChain">
+      <figcaption>12 → 23 → 34 → 41. Ist Z1S1 nicht 1, dann 2, dann Z1S5 3,
+        Z5S5 4, Z5S9 1. Eines der Enden ist also die 1 – Z1S9 und Z5S1 sehen
+        beide und verlieren sie.</figcaption>
+    </figure>
+  </article>
+
+  <article id="aic">
+    <h3>AIC – alternierende Kette</h3>
+    <p>Die allgemeine Form: starke und schwache Verbindungen im Wechsel, mit
+      beliebigen Ziffern – über Häuser, über Zellen mit zwei Kandidaten und bei
+      Killer auch über Käfige, in denen eine Pflichtziffer nur zwei Plätze hat.
+      Sind die Enden verschiedene Ziffern in Zellen, die sich sehen, verliert
+      jedes Ende die Ziffer des anderen.</p>
+    <figure data-example="aic">
+      <figcaption>5 in Zeile 1 (stark) → Z1S7 ist 5 oder 7 → 7 in Spalte 7
+        (stark) → Z5S7 ist 7 oder 8 → 8 in Zeile 5 (stark). Also: Z1S1 ist 5
+        oder Z5S1 ist 8. Z5S1 verliert die 5, Z1S1 die 8.</figcaption>
+    </figure>
+  </article>
+
+  <article id="forcing-chain">
+    <h3>Forcing Chain</h3>
+    <p>Du spielst jede Möglichkeit einer Zelle durch (oder jeden Platz einer
+      Ziffer in einem Haus) und rechnest mit einfachen Schritten weiter. Was in
+      allen Fällen gleich herauskommt, stimmt. Führt eine Möglichkeit zu einem
+      Widerspruch, fällt sie weg. Das ist kein Raten: Du prüfst alle Fälle, nicht
+      einen.</p>
+    <figure data-example="forcingChain">
+      <figcaption>Z1S1 ist 1, 2 oder 3. Bei 1 wird Z1S5 zur 5, bei 2 wird Z5S1
+        zur 5, bei 3 wird Z1S9 zur 6 und damit Z5S9 zur 5. In jedem Fall steht
+        eine 5 in Zeile 5 oder Spalte 5 neben Z5S5 – Z5S5 verliert die 5.</figcaption>
+    </figure>
+    <p class="tip">Der Löser der App rechnet in den Zweigen nur mit Singles und
+      einfachen Käfig-Kombinationen weiter. Was sich so nicht lösen lässt, gilt
+      als Raten und kommt nicht in die Rätselsammlung.</p>
+  </article>
+
+  <p class="foot">Welche Technik zu welcher Stufe gehört, steht auch in der
+    Tabelle der App-Dokumentation. Viel Spaß beim Knobeln!</p>
+</main>
+<script type="module" src="js/ui/tutorial.js"></script>
+<script>
+  if (history.length > 1 && document.referrer.startsWith(location.origin)) {
+    document.getElementById('back').addEventListener('click', (e) => { e.preventDefault(); history.back(); });
+  }
+</script>
+</body>
+</html>

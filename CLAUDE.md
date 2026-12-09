@@ -49,6 +49,11 @@ https://sudoku.kanonenwiese.de/.
   SVG für Linien und Käfige), `game.js` (Spielstand, Undo/Redo),
   `bank.js`, `stats.js`, `settings.js`, `store.js`, `calc.js`
   (verschiebbarer Kombinationsrechner, nicht modal).
+- `anleitung.html`: Lösungstechniken erklärt. Beispielbilder in
+  `js/ui/tutorial-examples.js` (Kandidaten-Situationen) und `tutorial.js`
+  (zeichnet sie mit der echten Technik). Neue oder geänderte Techniken dort
+  mit Beispiel ergänzen; `tests/tutorial.test.js` prüft, dass jedes Beispiel
+  seine Technik auslöst.
 - `data/<variante>-<stufe>.json`: Rätselbank, eine Zeile pro Rätsel
   `[code, schwerste Technik]`. Die CI erzeugt nichts.
 - `tools/`: `generate.mjs` (Bank auffüllen, worker_threads),

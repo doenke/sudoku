@@ -34,6 +34,9 @@ Handgriffen selbst hin (siehe [Loslegen](#loslegen)).
   wie du: erst die leichten Techniken, dann die schweren. Die Stufe richtet
   sich nach der schwersten Technik, die es gebraucht hat. Welche das sind,
   steht in [docs/schwierigkeit.md](docs/schwierigkeit.md).
+- **Lernen, wie es geht** – eine eigene Seite erklärt jede Technik, vom
+  Hidden Single bis zur Forcing Chain, mit Beispielbildern, die die App selbst
+  rechnet.
 - **Killer ohne Vorgaben** – ein leeres Gitter, gestrichelte Käfige, oben
   links die Summe. Keine Ziffer doppelt im Käfig, und die 45er-Regel ist dein
   bester Freund.
@@ -211,6 +214,7 @@ genau dieses Rätsel – auch wenn es in seiner App gar nicht vorkommt.
 
 | Thema | Wo |
 | --- | --- |
+| Alle Lösungstechniken, erklärt mit Beispielen | [anleitung.html](https://sudoku.kanonenwiese.de/anleitung.html) (in der App unter Einstellungen) |
 | Welche Technik in welche Stufe gehört | [docs/schwierigkeit.md](docs/schwierigkeit.md) |
 | Wie ein Rätsel in einen Link passt | [docs/format.md](docs/format.md) |
 | Wie die App auf den Webspace kommt | [DEPLOYMENT.md](DEPLOYMENT.md) |
@@ -221,6 +225,7 @@ genau dieses Rätsel – auch wenn es in seiner App gar nicht vorkommt.
 
 ```
 index.html              die App (eine Seite, Dialoge als <dialog>)
+anleitung.html          Lösungstechniken mit Beispielen (Bilder: js/ui/tutorial*.js)
 kontakt.html            Kontakt & Datenschutz
 css/app.css             Gestaltung, hell und dunkel
 fonts/                  Source Serif 4 und Source Sans 3 (OFL), lokal

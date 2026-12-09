@@ -331,7 +331,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
   .side-head .label { white-space: normal; }
   .side-head .sep { display: none; }
   .side-head .selsum { display: block; margin-top: 2px; }
-  .side-foot { display: block; margin: 0; }
+  .side-foot { display: flex; gap: 18px; margin: 0; }
   .tool { font-size: 0.78rem; }
   .pad { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .pad button { height: 62px; font-size: 1.8rem; }
@@ -355,7 +355,7 @@ dialog h3 { font: 600 0.8rem var(--sans); letter-spacing: 0.08em; text-transform
 .hint { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 12px; }
 .big { font: 600 2.2rem var(--serif); margin: 0; font-variant-numeric: tabular-nums; }
 .meta { font-size: 0.85rem; color: var(--ink-soft); margin: 18px 0 0; }
-.meta a { color: inherit; }
+.meta a, .hint a { color: inherit; }
 .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .buttons button, .levels button {
   border: 0;
@@ -496,3 +496,4 @@ input.calc-value::-webkit-inner-spin-button, input.calc-value::-webkit-outer-spi
 .toast.show { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+.guide-link { margin: 12px 0 0; }

@@ -150,7 +150,7 @@ export class Board {
 }
 
 /** Dashed outline of a cage, drawn inset; leaves room for the sum label. */
-function cageOutline(cellCage, k, first, sum) {
+export function cageOutline(cellCage, k, first, sum) {
   const same = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && cellCage[r * 9 + c] === k;
   const m = INSET;
   const h = [], v = []; // [fixed, from, to]

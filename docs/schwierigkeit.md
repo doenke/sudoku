@@ -5,6 +5,9 @@ Mensch: Er probiert immer die leichteste Technik, die gerade weiterhilft, und
 fängt nach jedem Fortschritt wieder unten an. Die **Stufe** eines Rätsels ist
 die Stufe der schwersten Technik, die er dabei gebraucht hat.
 
+Wie jede Technik funktioniert, erklärt die Seite
+[anleitung.html](../anleitung.html) mit Beispielen.
+
 Es gibt nur drei Stufen, und alle beginnen bei „schwer“:
 
 | Stufe | Wann? |
