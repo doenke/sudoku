@@ -6,6 +6,7 @@ import { Game } from './game.js';
 import { load, save } from './store.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { formatTime, loadStats, recordSolved, recordAbandoned, resetStats, bucketKey } from './stats.js';
+import { createCalc } from './calc.js';
 import { pickPuzzle, markPlayed, unplayedCount } from './bank.js';
 import { findConflicts, findWrong } from '../core/conflicts.js';
 import { cageComboStatus } from '../core/combos.js';
@@ -82,6 +83,9 @@ function render() {
   $('btn-fill').hidden = !s.fillCandidates || !s.notes;
   $('btn-check').hidden = s.errors !== 'off';
   $('btn-combos').hidden = !g.model.cages.length;
+  $('btn-calc').hidden = !g.model.cages.length;
+  $('btn-calc').setAttribute('aria-pressed', String(calc.isOpen()));
+  syncCalc();
   $('btn-combos').setAttribute('aria-pressed', String(!!s.combos));
   for (const el of [$('btn-fill'), $('btn-check'), $('btn-erase')]) el.disabled = g.solved;
   for (const b of padButtons) b.classList.toggle('done', g.count(+b.dataset.d) >= 9);
@@ -157,6 +161,44 @@ function renderLabel() {
       el.append(sep, b);
     }
   }
+}
+
+// ---- Combination calculator ----
+
+const calc = createCalc();
+let calcSelKey = '';
+
+/** Preset for the calculator from the selection: cell count, and the sum if it is whole cages. */
+function selectionPreset() {
+  const g = state.game;
+  if (state.selection.size < 2) return null;
+  const cages = new Set();
+  let whole = true;
+  for (const c of state.selection) {
+    const k = g.model.cellCage[c];
+    if (k < 0) { whole = false; break; }
+    cages.add(k);
+  }
+  let cells = 0, sum = 0;
+  if (whole) for (const k of cages) { cells += g.model.cages[k].cells.length; sum += g.model.cages[k].sum; }
+  return { cells: state.selection.size, sum: whole && cells === state.selection.size ? sum : undefined };
+}
+
+/** While the calculator is open, a new multi-cell selection updates its preset. */
+function syncCalc() {
+  const key = [...state.selection].sort((a, b) => a - b).join(',');
+  if (key === calcSelKey) return;
+  calcSelKey = key;
+  if (!calc.isOpen()) return;
+  const p = selectionPreset();
+  if (p) calc.apply(p);
+}
+
+function toggleCalc() {
+  if (!state.game?.model.cages.length) return;
+  calcSelKey = [...state.selection].sort((a, b) => a - b).join(',');
+  calc.toggle(selectionPreset());
+  render();
 }
 
 function puzzleLabel(g) {
@@ -258,6 +300,7 @@ function startGame(game) {
   state.noteMode = false;
   state.checkMarks = null;
   board.setGame(game);
+  if (!game.model.cages.length) calc.close();
   markAssistedIfNeeded();
   persist();
   render();
@@ -552,9 +595,14 @@ document.addEventListener('keydown', (e) => {
   switch (e.code) {
     case 'Space': e.preventDefault(); toggleNoteMode(); break;
     case 'Backspace': case 'Delete': case 'Digit0': case 'Numpad0': e.preventDefault(); erase(); break;
-    case 'Escape': state.selection = new Set([state.cursor]); render(); break;
+    case 'Escape':
+      if (state.selection.size <= 1 && calc.isOpen()) calc.close();
+      state.selection = new Set([state.cursor]);
+      render();
+      break;
     case 'KeyN': e.preventDefault(); openNewDialog(); break;
     case 'KeyK': e.preventDefault(); toggleCombos(); break;
+    case 'KeyR': e.preventDefault(); toggleCalc(); break;
     default:
       if (e.key === '?') { e.preventDefault(); $('dlg-keys').showModal(); }
   }
@@ -581,6 +629,8 @@ $('btn-redo').addEventListener('click', redo);
 $('btn-fill').addEventListener('click', fillCandidates);
 $('btn-check').addEventListener('click', check);
 $('btn-combos').addEventListener('click', toggleCombos);
+$('btn-calc').addEventListener('click', toggleCalc);
+$('calc-close').addEventListener('click', () => render());
 $('btn-new').addEventListener('click', () => openNewDialog());
 $('btn-keys').addEventListener('click', () => $('dlg-keys').showModal());
 

@@ -118,6 +118,7 @@ praktisch für einen Käfig, von dem du weißt, dass er 1 und 2 enthält.
 | Strg+Z / Strg+Y | Rückgängig / Wiederholen |
 | Shift-/Strg-Klick, Ziehen | mehrere Zellen wählen |
 | K | Käfig-Kombinationen ein/aus |
+| R | Kombinationsrechner auf/zu |
 | N | neues Rätsel |
 | ? | Tastenübersicht |
 
@@ -165,7 +166,25 @@ Käfige eines Blocks zusammen, und du siehst sofort, was für die übrigen
 Zellen bleibt. Fehlt eine Zelle oder ist eine zu viel dabei, verschwindet die
 Angabe wieder.
 
-### 7. Teilen
+### 7. Der Kombinationsrechner
+
+Für alles, was kein ganzer Käfig ist – ein Innie-Paar aus der 45er-Regel,
+ein halber Käfig, zwei Zellen, die zusammen 9 ergeben müssen –, gibt es den
+**Rechner** in der Werkzeugleiste (am Laptop die Taste R). Er öffnet sich als
+kleines Fenster, das du an der Titelleiste dorthin ziehst, wo es nicht stört;
+die Stelle merkt sich die App.
+
+Du stellst die Anzahl der Zellen und die Summe ein und siehst sofort alle
+Kombinationen aus verschiedenen Ziffern, die passen. Hast du vorher mehrere
+Zellen markiert, steht ihre Anzahl schon drin – und sind es ganze Käfige,
+auch deren Summe. Die Ziffern 1–9 darunter tippst du an: einmal heißt „muss
+vorkommen“, zweimal „ausgestrichen“, dreimal „egal“. Unter dem Ergebnis steht,
+welche Ziffern in allen Kombinationen vorkommen und welche in keiner.
+
+Der Rechner kennt nur Summe und Anzahl, nicht das Gitter: Er nimmt an, dass
+alle Ziffern verschieden sind, wie in einem Käfig.
+
+### 8. Teilen
 
 Das Pfeil-Symbol oben teilt das aktuelle Rätsel: auf dem Handy über das
 normale Teilen-Menü, am Laptop wird der Link kopiert. Wer ihn öffnet, startet

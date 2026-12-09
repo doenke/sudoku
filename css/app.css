@@ -409,6 +409,71 @@ kbd {
 .stats thead th { font-weight: 600; color: var(--ink-soft); font-size: 0.78rem; }
 .stats .assisted td { color: var(--ink-soft); font-size: 0.82rem; }
 
+/* ---- Combination calculator (movable, non-modal) ---- */
+.calc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: min(330px, calc(100vw - 8px));
+  max-height: calc(100dvh - 8px);
+  overflow: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule-thin);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0 14px 12px;
+}
+.calc[hidden] { display: none; }
+.calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -14px 8px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid var(--rule-thin);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.calc-head h2 { font: 650 1.05rem var(--serif); margin: 0; }
+.calc-x { border: 0; background: none; font-size: 1.5rem; line-height: 1; width: 36px; height: 32px; border-radius: 6px; cursor: pointer; color: var(--ink-soft); }
+.calc-x:hover { background: var(--button); }
+.calc-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.calc-label { flex: 1; font-size: 0.9rem; color: var(--ink-soft); }
+.calc .step {
+  width: 40px; height: 36px; border: 0; border-radius: 8px;
+  background: var(--button); font-size: 1.25rem; cursor: pointer; touch-action: manipulation;
+}
+.calc .step:hover { background: var(--button-hover); }
+.calc-value {
+  width: 3.2em; height: 36px; text-align: center;
+  font: 600 1.15rem var(--sans); font-variant-numeric: tabular-nums;
+  display: inline-grid; place-items: center;
+}
+input.calc-value {
+  border: 1px solid var(--rule-thin); border-radius: 8px; background: var(--paper); color: var(--ink);
+  -moz-appearance: textfield; appearance: textfield;
+}
+input.calc-value::-webkit-inner-spin-button, input.calc-value::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.calc-digits { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; margin: 10px 0 4px; }
+.calc-digits button {
+  height: 38px; border: 1px solid var(--rule-thin); border-radius: 6px;
+  background: var(--surface); font: 500 1.05rem var(--sans); cursor: pointer; touch-action: manipulation; color: var(--ink);
+}
+.calc-digits button.must { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.calc-digits button.out { color: var(--ink-faint); border-style: dashed; text-decoration: line-through; text-decoration-thickness: 2px; }
+.calc-hint { font-size: 0.75rem; color: var(--ink-soft); margin: 0 0 8px; }
+.calc-hint .link { font-size: 0.75rem; padding: 0; text-decoration: underline; }
+.calc-count { font-size: 0.85rem; margin: 0 0 6px; border-top: 1px solid var(--rule-thin); padding-top: 8px; }
+.calc-count #calc-count { font-weight: 650; }
+.calc-summary { color: var(--ink-soft); }
+.calc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: 40dvh; overflow: auto; }
+.calc-list li { font: 500 1.05rem var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
+.calc-list .empty { color: var(--ink-faint); letter-spacing: 0; font-size: 0.9rem; }
+
 /* ---- Toast ---- */
 .toast {
   position: fixed;

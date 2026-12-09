@@ -1,0 +1,145 @@
+// Combination calculator: a movable, non-modal panel. Enter a number of
+// cells and a sum, mark digits as required or excluded, and see every set of
+// distinct digits that fits.
+
+import { combosFor } from '../core/combos.js';
+import { bit, digitsOf } from '../core/bits.js';
+import { load, save } from './store.js';
+
+const $ = (id) => document.getElementById(id);
+
+export function createCalc() {
+  const panel = $('calc');
+  const state = { cells: 2, sum: 10, required: 0, excluded: 0 };
+  const cellsOut = $('calc-cells'), sumIn = $('calc-sum');
+
+  // digit buttons: neutral -> required -> excluded -> neutral
+  const digitButtons = [];
+  for (let d = 1; d <= 9; d++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d;
+    b.addEventListener('click', () => {
+      const m = bit(d);
+      if (state.required & m) { state.required &= ~m; state.excluded |= m; }
+      else if (state.excluded & m) state.excluded &= ~m;
+      else state.required |= m;
+      update();
+    });
+    $('calc-digits').append(b);
+    digitButtons.push(b);
+  }
+
+  const clamp = () => {
+    state.cells = Math.min(9, Math.max(1, state.cells));
+    state.sum = Math.min(45, Math.max(1, state.sum || 0));
+  };
+  $('calc-cells-minus').addEventListener('click', () => { state.cells--; update(); });
+  $('calc-cells-plus').addEventListener('click', () => { state.cells++; update(); });
+  $('calc-sum-minus').addEventListener('click', () => { state.sum--; update(); });
+  $('calc-sum-plus').addEventListener('click', () => { state.sum++; update(); });
+  sumIn.addEventListener('input', () => {
+    const v = parseInt(sumIn.value, 10);
+    if (!Number.isNaN(v)) { state.sum = v; update(false); }
+  });
+  sumIn.addEventListener('change', () => update());
+  $('calc-reset').addEventListener('click', () => { state.required = 0; state.excluded = 0; update(); });
+  $('calc-close').addEventListener('click', () => close());
+
+  function update(writeSum = true) {
+    clamp();
+    cellsOut.textContent = state.cells;
+    if (writeSum) sumIn.value = state.sum;
+    digitButtons.forEach((b, k) => {
+      const m = bit(k + 1);
+      const mode = state.required & m ? 'must' : state.excluded & m ? 'out' : '';
+      b.className = mode;
+      b.setAttribute('aria-label', `${k + 1}${mode === 'must' ? ' muss vorkommen' : mode === 'out' ? ' ausgestrichen' : ''}`);
+    });
+    const list = combosFor(state.sum, state.cells)
+      .filter((m) => (m & state.required) === state.required && !(m & state.excluded))
+      .map((m) => ({ m, text: digitsOf(m).join('') }))
+      .sort((a, b) => a.text.localeCompare(b.text));
+    const n = list.length;
+    $('calc-count').textContent = n === 1 ? '1 Möglichkeit' : `${n} Möglichkeiten`;
+    const ul = $('calc-list');
+    if (!n) {
+      ul.innerHTML = '<li class="empty">Keine Kombination passt.</li>';
+      $('calc-summary').textContent = '';
+    } else {
+      ul.replaceChildren(...list.map(({ text }) => { const li = document.createElement('li'); li.textContent = text; return li; }));
+      let all = 0x1ff, any = 0;
+      for (const { m } of list) { all &= m; any |= m; }
+      const parts = [];
+      if (all) parts.push(`in allen: ${digitsOf(all).join(' ')}`);
+      const never = 0x1ff & ~any & ~state.excluded;
+      if (never) parts.push(`nie: ${digitsOf(never).join(' ')}`);
+      $('calc-summary').textContent = parts.join(' · ');
+    }
+  }
+
+  // ---- Dragging by the title bar ----
+  const handle = $('calc-head');
+  let drag = null;
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = panel.getBoundingClientRect();
+    drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    handle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    place(e.clientX - drag.dx, e.clientY - drag.dy);
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    const r = panel.getBoundingClientRect();
+    save('calc', { x: r.left, y: r.top });
+  };
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+
+  function place(x, y) {
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    x = Math.min(Math.max(4, x), window.innerWidth - w - 4);
+    y = Math.min(Math.max(4, y), window.innerHeight - Math.min(h, 120));
+    panel.style.left = `${x}px`;
+    panel.style.top = `${y}px`;
+  }
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) place(panel.offsetLeft, panel.offsetTop);
+  });
+
+  function open(preset) {
+    if (preset) apply(preset);
+    panel.hidden = false;
+    const pos = load('calc', null);
+    if (pos) place(pos.x, pos.y);
+    else {
+      // default: lower part of the screen on phones, next to the board on laptops
+      const wide = window.innerWidth >= 860;
+      place(wide ? window.innerWidth - panel.offsetWidth - 24 : (window.innerWidth - panel.offsetWidth) / 2,
+        wide ? 90 : window.innerHeight - panel.offsetHeight - 12);
+    }
+    update();
+  }
+
+  function close() { panel.hidden = true; }
+
+  /** preset: { cells, sum? } from the current selection. */
+  function apply(preset) {
+    state.cells = preset.cells;
+    if (preset.sum) state.sum = preset.sum;
+    if (!panel.hidden) update();
+  }
+
+  return {
+    open,
+    close,
+    toggle: (preset) => (panel.hidden ? open(preset) : close()),
+    isOpen: () => !panel.hidden,
+    apply,
+  };
+}

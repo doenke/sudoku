@@ -18,7 +18,7 @@ https://sudoku.kanonenwiese.de/.
   `docs/schwierigkeit.md`.
 - Nichts von fremden Servern laden. Schriften liegen unter `fonts/`.
 - `localStorage`-Schlüssel immer mit Präfix `sudoku:` (`game`, `settings`,
-  `stats`, `played`, `last`).
+  `stats`, `played`, `last`, `calc` für die Position des Rechners).
 
 ## Versionierung x.yy.zzz
 
@@ -47,7 +47,8 @@ https://sudoku.kanonenwiese.de/.
     bei Bedarf neue Formatversion.
 - `js/ui/`: `app.js` (Steuerung, Dialoge, Tastatur), `board.js` (DOM-Zellen +
   SVG für Linien und Käfige), `game.js` (Spielstand, Undo/Redo),
-  `bank.js`, `stats.js`, `settings.js`, `store.js`.
+  `bank.js`, `stats.js`, `settings.js`, `store.js`, `calc.js`
+  (verschiebbarer Kombinationsrechner, nicht modal).
 - `data/<variante>-<stufe>.json`: Rätselbank, eine Zeile pro Rätsel
   `[code, schwerste Technik]`. Die CI erzeugt nichts.
 - `tools/`: `generate.mjs` (Bank auffüllen, worker_threads),
