@@ -8,7 +8,7 @@ import { loadSettings, saveSettings } from './settings.js';
 import { formatTime, loadStats, recordSolved, recordAbandoned, resetStats, bucketKey } from './stats.js';
 import { createCalc } from './calc.js';
 import { pickPuzzle, markPlayed, unplayedCount } from './bank.js';
-import { findConflicts, findWrong } from '../core/conflicts.js';
+import { findConflicts, findWrong, findWrongNotes } from '../core/conflicts.js';
 import { cageComboStatus } from '../core/combos.js';
 import { decodePuzzle } from '../core/codec.js';
 import { validatePuzzle, buildModel } from '../core/model.js';
@@ -56,14 +56,17 @@ const NONE = { cells: new Set(), cages: new Set() };
 function view() {
   const g = state.game;
   const s = state.settings;
-  let wrong = new Set();
-  if (s.errors === 'solution' && g.solution) wrong = findWrong(g.values, g.solution, g.givens);
-  else if (state.checkMarks) wrong = state.checkMarks;
+  let wrong = new Set(), wrongNotes = new Set();
+  if (s.errors === 'solution' && g.solution) {
+    wrong = findWrong(g.values, g.solution, g.givens);
+    if (s.checkNotes) wrongNotes = findWrongNotes(g.values, g.notes, g.solution);
+  } else if (state.checkMarks) ({ wrong, wrongNotes } = state.checkMarks);
   return {
     selection: state.selection,
     cursor: state.cursor,
     conflicts: s.errors === 'rules' ? findConflicts(g.model, g.values) : NONE,
     wrong,
+    wrongNotes,
     highlightHouses: s.highlightHouses,
     highlightDigits: s.highlightDigits,
   };
@@ -559,10 +562,17 @@ function check() {
   const g = state.game;
   if (!g || g.solved) return;
   const wrong = findWrong(g.values, g.solution, g.givens);
-  state.checkMarks = wrong;
+  const wrongNotes = state.settings.checkNotes ? findWrongNotes(g.values, g.notes, g.solution) : new Set();
+  state.checkMarks = { wrong, wrongNotes };
   render();
-  if (!wrong.size) showToast('Bisher alles richtig.');
-  else showToast(wrong.size === 1 ? 'Eine Ziffer ist falsch.' : `${wrong.size} Ziffern sind falsch.`);
+  const parts = [];
+  if (wrong.size) parts.push(wrong.size === 1 ? 'Eine Ziffer ist falsch.' : `${wrong.size} Ziffern sind falsch.`);
+  if (wrongNotes.size) {
+    parts.push(wrongNotes.size === 1
+      ? 'In einer Zelle fehlt die richtige Ziffer in den Notizen.'
+      : `In ${wrongNotes.size} Zellen fehlt die richtige Ziffer in den Notizen.`);
+  }
+  showToast(parts.length ? parts.join(' ') : state.settings.checkNotes ? 'Bisher alles richtig – auch die Notizen.' : 'Bisher alles richtig.');
 }
 
 function move(dr, dc, extend) {

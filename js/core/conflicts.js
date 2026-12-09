@@ -29,6 +29,15 @@ export function findConflicts(model, values) {
   return { cells, cages };
 }
 
+/** Empty cells with notes that do not contain the solution digit. */
+export function findWrongNotes(values, notes, solution) {
+  const wrong = new Set();
+  for (let i = 0; i < 81; i++) {
+    if (!values[i] && notes[i] && !(notes[i] & (1 << (solution[i] - 1)))) wrong.add(i);
+  }
+  return wrong;
+}
+
 /** Cells whose digit differs from the solution. */
 export function findWrong(values, solution, givens) {
   const wrong = new Set();

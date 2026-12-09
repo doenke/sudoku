@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { buildModel, validatePuzzle } from '../js/core/model.js';
 import { solve, isUnique } from '../js/core/solve.js';
-import { findConflicts, findWrong } from '../js/core/conflicts.js';
+import { findConflicts, findWrong, findWrongNotes } from '../js/core/conflicts.js';
 import { combosFor, cageComboStatus } from '../js/core/combos.js';
 import { encodePuzzle, decodePuzzle, puzzleId } from '../js/core/codec.js';
 import { rate } from '../js/core/human/rate.js';
@@ -93,6 +93,19 @@ test('conflicts never reveal the solution', () => {
   assert.equal(findConflicts(buildModel(p), v).cells.size, 0);
   const sol = solve(buildModel(p), p.givens).solution;
   assert.deepEqual([...findWrong(v, sol, p.givens)], [2]);
+});
+
+test('notes check: notes without the solution digit are wrong', () => {
+  const p = classic(EASY);
+  const sol = solve(buildModel(p), p.givens).solution;
+  const v = p.givens.slice();
+  const notes = new Uint16Array(81);
+  notes[2] = (1 << (sol[2] - 1)) | 1 << 8; // contains the right digit
+  const other = sol[3] === 9 ? 1 : 9;
+  notes[3] = 1 << (other - 1); // misses it
+  notes[5] = 1 << (sol[5] === 1 ? 1 : 0);
+  v[5] = sol[5]; // filled cells are not checked by notes
+  assert.deepEqual([...findWrongNotes(v, notes, sol)], [3]);
 });
 
 test('combinations per sum and size', () => {

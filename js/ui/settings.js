@@ -6,6 +6,7 @@ export const DEFAULTS = {
   autoRemove: false,
   fillCandidates: false,
   errors: 'off', // 'off' | 'rules' | 'solution'
+  checkNotes: false, // "Prüfen" and "against the solution" also check notes
   combos: false,
   highlightHouses: false,
   highlightDigits: false,

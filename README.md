@@ -141,6 +141,12 @@ zwei Stärken:
 - **Gegen die Lösung** markiert jede falsche Ziffer sofort. Das ist eine echte
   Hilfe – so gelöste Rätsel zählen in der Statistik getrennt.
 
+Mit **Notizen mitprüfen** (ebenfalls in den Einstellungen) schauen „Prüfen“
+und „Gegen die Lösung“ auch in deine Notizen: Hast du in einer Zelle
+Kandidaten notiert und die richtige Ziffer ist nicht dabei, wird die Zelle rot
+hinterlegt – denn dann hast du dich irgendwo vorher verrechnet. Welche Ziffer
+fehlt, verrät die App nicht.
+
 ### 5. Käfig-Kombinationen
 
 Bei Killer-Rätseln sitzt in der Werkzeugleiste der Knopf **Kombis** (am

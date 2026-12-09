@@ -108,7 +108,7 @@ export class Board {
   }
 
   /**
-   * view: { selection:Set, cursor, conflicts:{cells,cages}, wrong:Set,
+   * view: { selection:Set, cursor, conflicts:{cells,cages}, wrong:Set, wrongNotes:Set,
    *         highlightHouses, highlightDigits }
    */
   render(view) {
@@ -129,6 +129,7 @@ export class Board {
       if (view.highlightDigits && curDigit && v === curDigit) cls.push('same');
       if (v && view.conflicts.cells.has(i)) cls.push('conflict');
       if (v && view.wrong.has(i)) cls.push('wrong');
+      if (!v && view.wrongNotes?.has(i)) cls.push('bad-notes');
       if (c.sum) cls.push('has-sum');
       const state = cls.join(' ');
       if (state !== c.state) { c.el.className = state; c.state = state; }

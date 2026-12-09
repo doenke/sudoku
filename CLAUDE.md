@@ -68,6 +68,9 @@ https://sudoku.kanonenwiese.de/.
   Statistik getrennt (`assisted`). „Regelkonflikte“ zählt normal.
 - „Prüfen“ (nur bei Fehleranzeige „Aus“) markiert falsche Ziffern bis zum
   nächsten Zug und zählt normal.
+- Option „Notizen mitprüfen“ (Standard aus): „Prüfen“ und „Gegen die Lösung“
+  markieren auch leere Zellen, deren Notizen die richtige Ziffer nicht
+  enthalten.
 - Serie: gelöste Rätsel in Folge je Variante und Stufe; ein angefangenes
   Rätsel abzubrechen setzt sie zurück.
 - Nicht bauen: Konten, Sync, Server-Code, Hinweise, Tagesrätsel, Werbung.
