@@ -186,7 +186,8 @@ die Stelle merkt sich die App.
 Du stellst die Anzahl der Zellen und die Summe ein und siehst sofort alle
 Kombinationen aus verschiedenen Ziffern, die passen. Hast du vorher mehrere
 Zellen markiert, steht ihre Anzahl schon drin – und sind es ganze Käfige,
-auch deren Summe. Die Ziffern 1–9 darunter tippst du an: einmal heißt „muss
+auch deren Summe. Das passiert nur beim Öffnen: Solange der Rechner offen
+ist, bleibt er, wie er ist, auch wenn du im Gitter weiter markierst. Die Ziffern 1–9 darunter tippst du an: einmal heißt „muss
 vorkommen“, zweimal „ausgestrichen“, dreimal „egal“. Auch die Ergebnisse selbst kannst du antippen: Eine
 Kombination, die du ausgeschlossen hast, wird gestrichelt durchgestrichen und
 zählt nicht mehr mit, ein zweiter Tipp holt sie zurück. Änderst du

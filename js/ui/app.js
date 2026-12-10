@@ -88,7 +88,6 @@ function render() {
   $('btn-combos').hidden = !g.model.cages.length;
   $('btn-calc').hidden = !g.model.cages.length;
   $('btn-calc').setAttribute('aria-pressed', String(calc.isOpen()));
-  syncCalc();
   $('btn-combos').setAttribute('aria-pressed', String(!!s.combos));
   for (const el of [$('btn-fill'), $('btn-check'), $('btn-erase')]) el.disabled = g.solved;
   for (const b of padButtons) b.classList.toggle('done', g.count(+b.dataset.d) >= 9);
@@ -169,7 +168,6 @@ function renderLabel() {
 // ---- Combination calculator ----
 
 const calc = createCalc();
-let calcSelKey = '';
 
 /** Preset for the calculator from the selection: cell count, and the sum if it is whole cages. */
 function selectionPreset() {
@@ -187,19 +185,9 @@ function selectionPreset() {
   return { cells: state.selection.size, sum: whole && cells === state.selection.size ? sum : undefined };
 }
 
-/** While the calculator is open, a new multi-cell selection updates its preset. */
-function syncCalc() {
-  const key = [...state.selection].sort((a, b) => a - b).join(',');
-  if (key === calcSelKey) return;
-  calcSelKey = key;
-  if (!calc.isOpen()) return;
-  const p = selectionPreset();
-  if (p) calc.apply(p);
-}
-
 function toggleCalc() {
   if (!state.game?.model.cages.length) return;
-  calcSelKey = [...state.selection].sort((a, b) => a - b).join(',');
+  // The selection presets the calculator only when it opens; while open it keeps its values.
   calc.toggle(selectionPreset());
   render();
 }
