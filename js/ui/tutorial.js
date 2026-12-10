@@ -74,11 +74,23 @@ function draw(ex) {
   return `<svg viewBox="-4 ${y0 - 4} 908 ${h + 8}" role="img">${out.join('')}</svg>`;
 }
 
+function darkTheme() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t === 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 for (const fig of document.querySelectorAll('figure[data-example]')) {
   const ex = EXAMPLES[fig.dataset.example];
   if (!ex) continue;
   try {
-    fig.insertAdjacentHTML('afterbegin', draw(ex));
+    const key = fig.dataset.example;
+    const shot = `img/anleitung/${key}-${darkTheme() ? 'dunkel' : 'hell'}.jpg`;
+    fig.insertAdjacentHTML('afterbegin', `<div class="pair">
+      <div class="pane"><p class="pane-label">So sieht es in der App aus</p>
+        <img src="${shot}" alt="Screenshot des Beispiels im Spielgitter der App" loading="lazy" decoding="async"></div>
+      <div class="pane"><p class="pane-label">Was die Technik findet</p>${draw(ex)}</div>
+    </div>`);
   } catch (e) {
     console.error(fig.dataset.example, e);
   }

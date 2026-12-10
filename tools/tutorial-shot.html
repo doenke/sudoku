@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screenshot-Bühne für die Anleitung</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+  body { margin: 0; background: var(--paper); }
+  #wrap { width: 360px; padding: 6px; }
+</style>
+</head>
+<body>
+<!-- Renders one tutorial example with the real board of the app, as a player
+     would see it: notes, givens, cages, pattern cells selected.
+     Used by tools/tutorial-shots.mjs; not deployed. -->
+<div id="wrap"><div class="board" id="board"></div></div>
+<script type="module">
+  import { EXAMPLES, appNotes } from '../js/ui/tutorial-examples.js';
+  import { Board } from '../js/ui/board.js';
+
+  const ex = EXAMPLES[location.hash.slice(1)];
+  const g = ex.build();
+  const game = { model: g.model, values: g.values, notes: appNotes(ex, g), isGiven: (i) => g.values[i] > 0 };
+  const board = new Board(document.getElementById('board'), { onDown() {}, onDrag() {} });
+  board.setGame(game);
+  const none = new Set();
+  board.render({
+    selection: new Set(ex.highlight || []), cursor: -1,
+    conflicts: { cells: none, cages: none }, wrong: none, wrongNotes: none,
+    highlightHouses: false, highlightDigits: false,
+  });
+  // houses that play along: the app's house highlight
+  for (const i of ex.secondary || []) if (!(ex.highlight || []).includes(i)) board.cells[i].el.classList.add('house');
+  window.crop = ex.crop || [0, 8];
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

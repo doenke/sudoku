@@ -3,6 +3,6 @@
   "app": {
     "major": 1,
     "since": "2026-11-21",
-    "paths": ["index.html", "anleitung.html", "kontakt.html", "manifest.webmanifest", "sw.js", ".htaccess", "robots.txt", "css", "js", "fonts", "icons", "data"]
+    "paths": ["index.html", "anleitung.html", "kontakt.html", "manifest.webmanifest", "sw.js", ".htaccess", "robots.txt", "css", "js", "img", "fonts", "icons", "data"]
   }
 }

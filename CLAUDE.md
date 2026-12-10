@@ -53,7 +53,10 @@ https://sudoku.kanonenwiese.de/.
   `js/ui/tutorial-examples.js` (Kandidaten-Situationen) und `tutorial.js`
   (zeichnet sie mit der echten Technik). Neue oder geänderte Techniken dort
   mit Beispiel ergänzen; `tests/tutorial.test.js` prüft, dass jedes Beispiel
-  seine Technik auslöst.
+  seine Technik auslöst. Die Screenshots daneben (`img/anleitung/<key>-hell|dunkel.jpg`)
+  erzeugt `node tools/tutorial-shots.mjs` mit dem echten Gitter
+  (`tools/tutorial-shot.html`); nach Änderungen an Beispielen oder am Gitter-Look
+  neu erzeugen. Sie werden hochgeladen, aber nicht vorgeladen.
 - `data/<variante>-<stufe>.json`: Rätselbank, eine Zeile pro Rätsel
   `[code, schwerste Technik]`. Die CI erzeugt nichts.
 - `tools/`: `generate.mjs` (Bank auffüllen, worker_threads),

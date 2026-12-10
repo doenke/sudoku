@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { EXAMPLES } from '../js/ui/tutorial-examples.js';
 import { TECHNIQUE_BY_KEY } from '../js/core/human/techniques.js';
 
@@ -18,6 +18,9 @@ for (const [key, ex] of Object.entries(EXAMPLES)) {
     assert.ok(step, 'technique finds a step');
     assert.ok((step.place || []).length + (step.elim || []).length > 0, 'step changes something');
     assert.ok(page.includes(`data-example="${key}"`), 'example is shown on the page');
+    for (const s of ['hell', 'dunkel']) {
+      assert.ok(existsSync(new URL(`../img/anleitung/${key}-${s}.jpg`, import.meta.url)), `screenshot ${key}-${s} (node tools/tutorial-shots.mjs)`);
+    }
   });
 }
 

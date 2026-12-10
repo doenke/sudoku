@@ -23,6 +23,14 @@
 
 .guide figure { margin: 12px 0; }
 .guide figure svg { width: 100%; height: auto; display: block; max-width: 560px; }
+.guide .pair { display: grid; gap: 10px; }
+.guide .pane-label { font: 600 0.72rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 4px; }
+.guide .pane img { width: 100%; max-width: 560px; height: auto; display: block; border-radius: 4px; }
+@media (min-width: 680px) {
+  .guide { max-width: 980px; }
+  .guide .pair { grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
+  .guide > p, .guide article > p, .guide dl, .guide .toc { max-width: 720px; }
+}
 .guide figcaption { font-size: 0.9rem; color: var(--ink-soft); margin-top: 6px; max-width: 560px; }
 
 /* diagram */

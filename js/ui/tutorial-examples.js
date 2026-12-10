@@ -6,6 +6,7 @@
 import { buildModel } from '../core/model.js';
 import { Grid } from '../core/human/grid.js';
 import { bit, maskOf } from '../core/bits.js';
+import { TECHNIQUE_BY_KEY } from '../core/human/techniques.js';
 
 export const rc = (r, c) => r * 9 + c;
 const row = (r) => Array.from({ length: 9 }, (_, c) => rc(r, c));
@@ -231,3 +232,28 @@ export const EXAMPLES = {
     crop: [0, 5],
   },
 };
+
+/** The step the real technique finds in an example. */
+export function exampleStep(ex, g) {
+  return TECHNIQUE_BY_KEY[ex.tech].find(g) || {};
+}
+
+/**
+ * Notes a player would have in the app before the step: all candidates of the
+ * shown cells, elsewhere only the focus digit and the candidates that go.
+ */
+export function appNotes(ex, g, step = exampleStep(ex, g)) {
+  const gone = new Uint16Array(81);
+  for (const [c, m] of step.elim || []) gone[c] |= m;
+  const shown = new Set(ex.view.cells || []);
+  const notes = new Uint16Array(81);
+  for (let i = 0; i < 81; i++) {
+    if (g.values[i]) continue;
+    for (let d = 1; d <= 9; d++) {
+      const b = bit(d);
+      if (!(g.cands[i] & b)) continue;
+      if (shown.has(i) || gone[i] & b || d === ex.view.digit) notes[i] |= b;
+    }
+  }
+  return notes;
+}

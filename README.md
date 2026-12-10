@@ -35,8 +35,8 @@ Handgriffen selbst hin (siehe [Loslegen](#loslegen)).
   sich nach der schwersten Technik, die es gebraucht hat. Welche das sind,
   steht in [docs/schwierigkeit.md](docs/schwierigkeit.md).
 - **Lernen, wie es geht** – eine eigene Seite erklärt jede Technik, vom
-  Hidden Single bis zur Forcing Chain, mit Beispielbildern, die die App selbst
-  rechnet.
+  Hidden Single bis zur Forcing Chain. Zu jedem Beispiel siehst du einen
+  Screenshot, wie es im Spiel aussieht, und daneben, was die Technik streicht.
 - **Killer ohne Vorgaben** – ein leeres Gitter, gestrichelte Käfige, oben
   links die Summe. Keine Ziffer doppelt im Käfig, und die 45er-Regel ist dein
   bester Freund.
@@ -225,7 +225,8 @@ genau dieses Rätsel – auch wenn es in seiner App gar nicht vorkommt.
 
 ```
 index.html              die App (eine Seite, Dialoge als <dialog>)
-anleitung.html          Lösungstechniken mit Beispielen (Bilder: js/ui/tutorial*.js)
+anleitung.html          Lösungstechniken mit Beispielen (Bilder: js/ui/tutorial*.js,
+                        Screenshots in img/anleitung/ aus tools/tutorial-shots.mjs)
 kontakt.html            Kontakt & Datenschutz
 css/app.css             Gestaltung, hell und dunkel
 fonts/                  Source Serif 4 und Source Sans 3 (OFL), lokal

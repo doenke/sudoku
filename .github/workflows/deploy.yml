@@ -109,7 +109,8 @@ jobs:
           # Service Worker selbst und Dateien, die die App nicht braucht.
           python3 - <<'PY'
           import json, os
-          skip_dirs = {'.git', '.github', 'tools', 'tests', 'scripts', 'docs', 'node_modules', '__pycache__'}
+          skip_dirs = {'.git', '.github', 'tools', 'tests', 'scripts', 'docs', 'node_modules', '__pycache__',
+                       'anleitung'}  # img/anleitung: loaded when the page is viewed
           skip_files = {'.gitignore', 'DEPLOYMENT.md', 'README.md', 'CLAUDE.md', 'LICENSE',
                         'package.json', 'versions.json', '.htaccess', 'robots.txt', 'sw.js',
                         'OFL.txt', 'icon-512.png', 'icon-maskable-512.png'}
