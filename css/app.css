@@ -473,8 +473,14 @@ input.calc-value::-webkit-inner-spin-button, input.calc-value::-webkit-outer-spi
 .calc-count { font-size: 0.85rem; margin: 0 0 6px; border-top: 1px solid var(--rule-thin); padding-top: 8px; }
 .calc-count #calc-count { font-weight: 650; }
 .calc-summary { color: var(--ink-soft); }
-.calc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: 40dvh; overflow: auto; }
-.calc-list li { font: 500 1.05rem var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
+.calc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; max-height: 40dvh; overflow: auto; }
+.calc-list li button {
+  font: 500 1.05rem var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.1em;
+  min-height: 34px; padding: 3px 9px; border: 1px solid var(--rule-thin); border-radius: 6px;
+  background: var(--surface); color: var(--ink); cursor: pointer; touch-action: manipulation;
+}
+.calc-list li button:hover { background: var(--button); }
+.calc-list li button.out { color: var(--ink-faint); background: transparent; border-style: dashed; text-decoration: line-through; text-decoration-thickness: 2px; }
 .calc-list .empty { color: var(--ink-faint); letter-spacing: 0; font-size: 0.9rem; }
 
 /* ---- Toast ---- */

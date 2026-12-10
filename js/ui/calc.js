@@ -10,7 +10,8 @@ const $ = (id) => document.getElementById(id);
 
 export function createCalc() {
   const panel = $('calc');
-  const state = { cells: 2, sum: 10, required: 0, excluded: 0 };
+  // struck: combination masks the player ruled out by tapping them
+  const state = { cells: 2, sum: 10, required: 0, excluded: 0, struck: new Set() };
   const cellsOut = $('calc-cells'), sumIn = $('calc-sum');
 
   // digit buttons: neutral -> required -> excluded -> neutral
@@ -40,7 +41,7 @@ export function createCalc() {
     state.cells = cells;
     state.sum = sum;
     clamp();
-    if (state.cells !== before[0] || state.sum !== before[1]) { state.required = 0; state.excluded = 0; }
+    if (state.cells !== before[0] || state.sum !== before[1]) { state.required = 0; state.excluded = 0; state.struck.clear(); }
     update(writeSum);
   };
   $('calc-cells-minus').addEventListener('click', () => setTarget(state.cells - 1, state.sum));
@@ -52,7 +53,7 @@ export function createCalc() {
     if (!Number.isNaN(v)) setTarget(state.cells, v, false);
   });
   sumIn.addEventListener('change', () => update());
-  $('calc-reset').addEventListener('click', () => { state.required = 0; state.excluded = 0; update(); });
+  $('calc-reset').addEventListener('click', () => { state.required = 0; state.excluded = 0; state.struck.clear(); update(); });
   $('calc-close').addEventListener('click', () => close());
 
   function update(writeSum = true) {
@@ -69,22 +70,40 @@ export function createCalc() {
       .filter((m) => (m & state.required) === state.required && !(m & state.excluded))
       .map((m) => ({ m, text: digitsOf(m).join('') }))
       .sort((a, b) => a.text.localeCompare(b.text));
-    const n = list.length;
-    $('calc-count').textContent = n === 1 ? '1 Möglichkeit' : `${n} Möglichkeiten`;
+    const left = list.filter(({ m }) => !state.struck.has(m));
+    const n = left.length;
+    const struckCount = list.length - n;
+    $('calc-count').textContent = (n === 1 ? '1 Möglichkeit' : `${n} Möglichkeiten`) + (struckCount ? ` (${struckCount} weggeklickt)` : '');
     const ul = $('calc-list');
-    if (!n) {
+    if (!list.length) {
       ul.innerHTML = '<li class="empty">Keine Kombination passt.</li>';
       $('calc-summary').textContent = '';
     } else {
-      ul.replaceChildren(...list.map(({ text }) => { const li = document.createElement('li'); li.textContent = text; return li; }));
+      ul.replaceChildren(...list.map(({ m, text }) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        const out = state.struck.has(m);
+        b.className = out ? 'out' : '';
+        b.setAttribute('aria-pressed', String(out));
+        b.title = out ? 'weggeklickt – antippen zum Zurückholen' : 'antippen zum Wegklicken';
+        b.addEventListener('click', () => {
+          if (state.struck.has(m)) state.struck.delete(m); else state.struck.add(m);
+          update(false);
+        });
+        li.append(b);
+        return li;
+      }));
       let all = 0x1ff, any = 0;
-      for (const { m } of list) { all &= m; any |= m; }
+      for (const { m } of left) { all &= m; any |= m; }
       const parts = [];
-      if (all) parts.push(`in allen: ${digitsOf(all).join(' ')}`);
+      if (n && all) parts.push(`in allen: ${digitsOf(all).join(' ')}`);
       const never = 0x1ff & ~any & ~state.excluded;
       if (never) parts.push(`nie: ${digitsOf(never).join(' ')}`);
       $('calc-summary').textContent = parts.join(' · ');
     }
+    if (!panel.hidden) place(panel.offsetLeft, panel.offsetTop);
   }
 
   // ---- Dragging by the title bar ----
@@ -113,7 +132,7 @@ export function createCalc() {
   function place(x, y) {
     const w = panel.offsetWidth, h = panel.offsetHeight;
     x = Math.min(Math.max(4, x), window.innerWidth - w - 4);
-    y = Math.min(Math.max(4, y), window.innerHeight - Math.min(h, 120));
+    y = Math.min(Math.max(4, y), Math.max(4, window.innerHeight - h - 4)); // keep it fully visible
     panel.style.left = `${x}px`;
     panel.style.top = `${y}px`;
   }
@@ -124,6 +143,7 @@ export function createCalc() {
   function open(preset) {
     if (preset) apply(preset);
     panel.hidden = false;
+    update(); // fill first, so the placement knows the real height
     const pos = load('calc', null);
     if (pos) place(pos.x, pos.y);
     else {
@@ -132,7 +152,6 @@ export function createCalc() {
       place(wide ? window.innerWidth - panel.offsetWidth - 24 : (window.innerWidth - panel.offsetWidth) / 2,
         wide ? 90 : window.innerHeight - panel.offsetHeight - 12);
     }
-    update();
   }
 
   function close() { panel.hidden = true; }
